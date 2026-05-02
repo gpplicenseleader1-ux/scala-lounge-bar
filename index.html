@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scala Lounge & Bar — Фергана</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,600&family=Raleway:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@0,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #050505;
+  --deep: #0a0a0f;
+  --coal: #111118;
+  --ember: #c8622a;
+  --gold: #d4a853;
+  --gold2: #f0c870;
+  --smoke: rgba(255,255,255,0.06);
+  --text: #e8e0d5;
+  --muted: #8a7f72;
+  --border: rgba(212,168,83,0.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--black);
+  color:var(--text);
+  font-family:'Raleway',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+/* ── SMOKE CANVAS ── */
+#smokeCanvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:0.55;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:100;
+  padding:22px 60px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(180deg,rgba(5,5,5,.95) 0%,transparent 100%);
+  transition:background .4s;
+}
+nav.solid{background:rgba(5,5,5,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+.nav-logo{
+  font-family:'Playfair Display',serif;
+  font-size:22px;letter-spacing:.12em;
+  color:var(--gold);text-decoration:none;
+  display:flex;align-items:center;gap:10px;
+}
+.nav-logo::before{content:'◈';font-size:14px;color:var(--ember);}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{
+  color:var(--muted);text-decoration:none;
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  transition:color .3s;position:relative;
+}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s;}
+.nav-links a:hover{color:var(--gold);}
+.nav-links a:hover::after{width:100%;}
+.nav-book{
+  background:transparent;border:1px solid var(--gold);
+  color:var(--gold);padding:9px 22px;
+  font-family:'Raleway',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  cursor:pointer;transition:all .3s;text-decoration:none;
+}
+.nav-book:hover{background:var(--gold);color:var(--black);}
+
+/* ── HERO ── */
+.hero{
+  position:relative;z-index:1;
+  height:100vh;min-height:700px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 80%, rgba(200,98,42,.18) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(212,168,83,.1) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(5,5,5,.3) 0%, rgba(5,5,5,.7) 60%, rgba(5,5,5,1) 100%);
+  z-index:1;
+}
+.hero-eyebrow{
+  position:relative;z-index:2;
+  font-size:11px;letter-spacing:.4em;text-transform:uppercase;
+  color:var(--ember);margin-bottom:24px;
+  opacity:0;animation:riseIn .9s .3s forwards;
+  display:flex;align-items:center;gap:16px;
+}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';width:40px;height:1px;background:var(--ember);opacity:.6;}
+.hero h1{
+  position:relative;z-index:2;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(58px,9vw,110px);
+  font-weight:400;line-height:.95;
+  letter-spacing:-.01em;
+  margin-bottom:8px;
+  opacity:0;animation:riseIn .9s .5s forwards;
+}
+.hero h1 em{font-style:italic;color:var(--gold);}
+.hero-sub{
+  position:relative;z-index:2;
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:22px;
+  color:var(--muted);margin-bottom:48px;
+  letter-spacing:.06em;
+  opacity:0;animation:riseIn .9s .7s forwards;
+}
+.hero-ctas{
+  position:relative;z-index:2;
+  display:flex;gap:16px;
+  opacity:0;animation:riseIn .9s .9s forwards;
+}
+.btn-gold{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--gold);color:var(--black);
+  padding:16px 40px;
+  font-family:'Raleway',sans-serif;font-size:12px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;
+  text-decoration:none;border:none;cursor:pointer;transition:all .35s;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-2px);}
+.btn-outline{
+  display:inline-flex;align-items:center;gap:10px;
+  background:transparent;color:var(--text);
+  padding:15px 40px;border:1px solid rgba(232,224,213,.3);
+  font-family:'Raleway',sans-serif;font-size:12px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;
+  text-decoration:none;cursor:pointer;transition:all .3s;
+}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.hero-scroll{
+  position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
+  z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;
+  color:var(--muted);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  opacity:0;animation:riseIn 1s 1.3s forwards;
+}
+.scroll-line{width:1px;height:48px;background:linear-gradient(180deg,var(--gold),transparent);animation:scrollPulse 2s infinite;}
+
+/* ── SECTION COMMONS ── */
+section{position:relative;z-index:1;}
+.s-label{
+  font-size:10px;letter-spacing:.35em;text-transform:uppercase;
+  color:var(--ember);margin-bottom:16px;
+  display:flex;align-items:center;gap:12px;
+}
+.s-label::before{content:'';width:24px;height:1px;background:var(--ember);}
+.s-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(34px,4vw,54px);font-weight:400;
+  line-height:1.1;margin-bottom:24px;
+}
+.s-title em{font-style:italic;color:var(--gold);}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.25;margin:0 60px;}
+
+/* ── ABOUT ── */
+.about{padding:120px 60px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.about-text p{color:var(--muted);line-height:1.9;font-size:15px;margin-bottom:18px;}
+.about-text p strong{color:var(--text);font-weight:400;}
+.about-badges{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px;}
+.badge{
+  padding:8px 18px;border:1px solid var(--border);
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);
+  background:rgba(212,168,83,.05);transition:all .3s;
+}
+.badge:hover{background:rgba(212,168,83,.12);border-color:var(--gold);}
+.about-visual{position:relative;}
+.about-card{
+  background:var(--coal);border:1px solid var(--border);
+  padding:48px;position:relative;overflow:hidden;
+}
+.about-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--ember),var(--gold),var(--ember),transparent);
+}
+.about-card::after{
+  content:'SCALA';
+  font-family:'Playfair Display',serif;
+  font-size:96px;font-weight:700;letter-spacing:.05em;
+  color:rgba(212,168,83,.04);
+  position:absolute;bottom:-20px;right:-10px;line-height:1;
+  pointer-events:none;
+}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
+.stat-item{background:var(--coal);padding:28px 24px;}
+.stat-num{
+  font-family:'Playfair Display',serif;
+  font-size:48px;font-weight:400;color:var(--gold);line-height:1;
+}
+.stat-num sup{font-size:22px;color:var(--ember);}
+.stat-lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:6px;}
+
+/* ── MENU / HOOKAH ── */
+.menu{padding:120px 60px;background:var(--deep);}
+.menu-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:60px;}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;}
+.menu-card{
+  background:var(--coal);padding:36px 28px;
+  border:1px solid transparent;
+  transition:all .4s cubic-bezier(.25,.46,.45,.94);
+  position:relative;overflow:hidden;
+  cursor:default;
+}
+.menu-card::before{
+  content:'';position:absolute;top:0;left:0;width:3px;height:0;
+  background:linear-gradient(180deg,var(--ember),var(--gold));
+  transition:height .4s;
+}
+.menu-card:hover{border-color:var(--border);transform:translateY(-4px);}
+.menu-card:hover::before{height:100%;}
+.menu-icon{font-size:32px;margin-bottom:20px;display:block;}
+.menu-name{
+  font-family:'Playfair Display',serif;font-size:20px;
+  color:var(--text);margin-bottom:10px;
+}
+.menu-desc{font-size:13px;color:var(--muted);line-height:1.7;}
+.menu-tag{
+  display:inline-block;margin-top:16px;
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);border-bottom:1px solid rgba(212,168,83,.3);
+  padding-bottom:2px;
+}
+.price-note{
+  text-align:center;margin-top:48px;
+  padding:28px;border:1px solid var(--border);
+  background:rgba(212,168,83,.03);
+}
+.price-note p{font-size:14px;color:var(--muted);line-height:1.7;}
+.price-note strong{color:var(--gold);font-weight:400;}
+
+/* ── BOOKING ── */
+.booking{padding:120px 60px;display:grid;grid-template-columns:1fr 1.2fr;gap:80px;align-items:start;}
+.booking-info{}
+.booking-info p{color:var(--muted);font-size:15px;line-height:1.85;margin-bottom:32px;}
+.contact-row{
+  display:flex;align-items:center;gap:16px;
+  padding:20px 0;border-bottom:1px solid var(--border);
+  text-decoration:none;color:var(--text);transition:all .3s;
+}
+.contact-row:hover{color:var(--gold);padding-left:10px;}
+.c-icon{
+  width:42px;height:42px;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;transition:all .3s;
+}
+.contact-row:hover .c-icon{background:var(--gold);color:var(--black);border-color:var(--gold);}
+.c-lbl{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.c-val{font-size:15px;}
+.booking-form-wrap{
+  background:var(--coal);border:1px solid var(--border);
+  padding:44px;position:relative;
+}
+.booking-form-wrap::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--ember),var(--gold),var(--ember));
+}
+.form-title{
+  font-family:'Playfair Display',serif;font-size:26px;
+  margin-bottom:8px;
+}
+.form-sub{font-size:13px;color:var(--muted);margin-bottom:32px;}
+.f-group{margin-bottom:16px;}
+.f-group label{
+  display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px;
+}
+.f-group input,.f-group textarea,.f-group select{
+  width:100%;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);color:var(--text);
+  padding:13px 16px;
+  font-family:'Raleway',sans-serif;font-size:13px;outline:none;
+  transition:border-color .3s;appearance:none;
+}
+.f-group input:focus,.f-group textarea:focus,.f-group select:focus{border-color:var(--gold);}
+.f-group textarea{resize:vertical;min-height:90px;}
+.f-group select option{background:var(--coal);}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.btn-book{
+  width:100%;padding:16px;
+  background:var(--gold);color:var(--black);
+  border:none;font-family:'Raleway',sans-serif;
+  font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  cursor:pointer;transition:all .3s;margin-top:8px;
+}
+.btn-book:hover{background:var(--gold2);}
+.form-success{
+  display:none;text-align:center;padding:20px;
+  color:var(--gold);font-size:14px;margin-top:12px;
+}
+.tg-note{
+  margin-top:16px;padding:14px 16px;
+  background:rgba(212,168,83,.05);border:1px solid rgba(212,168,83,.15);
+  font-size:12px;color:var(--muted);line-height:1.6;
+}
+.tg-note strong{color:var(--gold);font-weight:400;}
+
+/* ── MAP ── */
+.map-section{padding:0 60px 120px;}
+.map-header{padding:60px 0 40px;}
+.map-wrap{
+  position:relative;height:440px;overflow:hidden;
+  border:1px solid var(--border);
+}
+.map-wrap iframe{width:100%;height:100%;border:0;filter:invert(.92) hue-rotate(180deg) saturate(.7) brightness(.85);}
+.map-overlay{
+  position:absolute;top:24px;left:24px;
+  background:rgba(5,5,5,.92);border:1px solid var(--border);
+  padding:20px 24px;max-width:260px;
+  backdrop-filter:blur(8px);
+}
+.map-overlay strong{font-family:'Playfair Display',serif;font-size:17px;color:var(--gold);display:block;margin-bottom:6px;}
+.map-overlay p{font-size:12px;color:var(--muted);line-height:1.6;}
+.map-overlay a{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ember);text-decoration:none;transition:color .3s;
+}
+.map-overlay a:hover{color:var(--gold);}
+.how-to-get{
+  margin-top:32px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;
+}
+.how-card{
+  background:var(--coal);padding:28px 24px;border:1px solid var(--border);
+  transition:border-color .3s;
+}
+.how-card:hover{border-color:var(--gold);}
+.how-icon{font-size:26px;margin-bottom:14px;}
+.how-title{font-size:13px;font-weight:500;letter-spacing:.06em;color:var(--text);margin-bottom:8px;}
+.how-text{font-size:12px;color:var(--muted);line-height:1.65;}
+
+/* ── INSTAGRAM ── */
+.insta{padding:80px 60px;text-align:center;background:var(--deep);}
+.insta-link{
+  display:inline-flex;align-items:center;gap:14px;
+  font-family:'Playfair Display',serif;font-size:28px;font-style:italic;
+  color:var(--gold);text-decoration:none;
+  border-bottom:1px solid rgba(212,168,83,.3);padding-bottom:4px;
+  transition:all .3s;
+}
+.insta-link:hover{color:var(--gold2);}
+.insta-sub{font-size:13px;color:var(--muted);margin-top:16px;letter-spacing:.06em;}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--deep);border-top:1px solid var(--border);
+  padding:50px 60px;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:20px;
+}
+.f-logo{font-family:'Playfair Display',serif;font-size:24px;color:var(--gold);}
+.f-logo span{font-size:11px;display:block;letter-spacing:.2em;color:var(--muted);margin-top:2px;text-transform:uppercase;font-family:'Raleway',sans-serif;}
+.f-copy{font-size:11px;color:var(--muted);text-align:center;}
+.f-social{display:flex;gap:10px;}
+.f-soc{
+  width:40px;height:40px;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);text-decoration:none;font-size:14px;
+  transition:all .3s;
+}
+.f-soc:hover{background:var(--gold);color:var(--black);border-color:var(--gold);}
+
+/* ── FLOAT ── */
+.float-call{
+  position:fixed;bottom:28px;right:28px;z-index:200;
+  display:flex;flex-direction:column;gap:10px;align-items:flex-end;
+}
+.fc-btn{
+  width:50px;height:50px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  text-decoration:none;font-size:18px;
+  box-shadow:0 4px 24px rgba(0,0,0,.5);
+  transition:transform .3s;cursor:pointer;border:none;
+}
+.fc-btn:hover{transform:scale(1.1);}
+.fc-tg{background:#229ED9;color:#fff;}
+.fc-tel{background:var(--gold);color:var(--black);}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .75s,transform .75s;}
+.reveal.on{opacity:1;transform:none;}
+
+/* ── ANIMATIONS ── */
+@keyframes riseIn{to{opacity:1;transform:none;}}
+@keyframes scrollPulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  nav{padding:16px 20px;}
+  .nav-links{display:none;}
+  .about,.booking{grid-template-columns:1fr;padding:60px 20px;gap:40px;}
+  .menu{padding:60px 20px;}
+  .menu-grid{grid-template-columns:1fr;}
+  .menu-header{flex-direction:column;gap:12px;align-items:flex-start;}
+  .map-section{padding:0 20px 60px;}
+  .how-to-get{grid-template-columns:1fr;}
+  .insta{padding:60px 20px;}
+  footer{flex-direction:column;text-align:center;padding:40px 20px;}
+  .divider{margin:0 20px;}
+  .hero-ctas{flex-direction:column;align-items:center;}
+  .f-row{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .booking-form-wrap{padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="smokeCanvas"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Scala</a>
+  <ul class="nav-links">
+    <li><a href="#about">О нас</a></li>
+    <li><a href="#menu">Кальяны</a></li>
+    <li><a href="#booking">Бронь</a></li>
+    <li><a href="#map">Как добраться</a></li>
+  </ul>
+  <a href="#booking" class="nav-book">Забронировать</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Фергана · Premium Lounge</div>
+  <h1>Scala<br><em>Lounge</em><br>&amp; Bar</h1>
+  <p class="hero-sub">Первый премиум кальянный лаундж города</p>
+  <div class="hero-ctas">
+    <a href="#booking" class="btn-gold">Забронировать стол</a>
+    <a href="#about" class="btn-outline">Узнать больше</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Скролл
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-text reveal">
+    <div class="s-label">О заведении</div>
+    <h2 class="s-title">Легенда,<br>которую <em>создали мы</em></h2>
+    <p>
+      <strong>Scala Lounge & Bar</strong> — это не просто кальянное заведение. Это место, где рождается культура. Мы первыми в Фергане открыли двери в мир премиального кальянного искусства, и с первого же дня задали планку, которую никто не сумел превзойти.
+    </p>
+    <p>
+      Годами мы совершенствовали каждую деталь — от отборного табака со всех уголков мира до атмосферы, которая обволакивает вас с первого шага. Здесь не бывает случайных людей. Здесь собираются те, кто ценит <strong>настоящее</strong>.
+    </p>
+    <p>
+      Наши кальянщики — это не просто мастера своего дела. Это художники дыма, чемпионы вкуса, люди с абсолютным слухом к желаниям каждого гостя. Каждый кальян, который выходит из их рук — это произведение искусства, которое невозможно повторить дважды.
+    </p>
+    <p>
+      В <strong>Scala</strong> время замедляется. Дым растворяется в воздухе вместе с заботами. Остаётся только вкус, аромат и тот особый момент, ради которого хочется возвращаться снова и снова.
+    </p>
+    <div class="about-badges">
+      <span class="badge">№1 в Фергане</span>
+      <span class="badge">Первые в городе</span>
+      <span class="badge">Топ-мастера</span>
+      <span class="badge">Все виды кальянов</span>
+      <span class="badge">Премиум табак</span>
+      <span class="badge">VIP-атмосфера</span>
+    </div>
+  </div>
+  <div class="about-visual reveal" style="transition-delay:.15s">
+    <div class="about-card">
+      <div class="stat-grid">
+        <div class="stat-item">
+          <div class="stat-num">1<sup>st</sup></div>
+          <div class="stat-lbl">В городе Фергана</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">∞</div>
+          <div class="stat-lbl">Вкусов кальяна</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">24</div>
+          <div class="stat-lbl">Дня в месяц open</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">★</div>
+          <div class="stat-lbl">Топ-мастера</div>
+        </div>
+      </div>
+      <div style="margin-top:28px;padding-top:28px;border-top:1px solid var(--border)">
+        <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--muted);line-height:1.7">
+          «Мы не просто подаём кальян. Мы создаём воспоминания, которые остаются с вами навсегда.»
+        </p>
+        <p style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ember);margin-top:14px;">— Команда Scala</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MENU -->
+<section class="menu" id="menu">
+  <div class="menu-header reveal">
+    <div>
+      <div class="s-label">Наши кальяны</div>
+      <h2 class="s-title">Все виды &amp;<br><em>вкусы мира</em></h2>
+    </div>
+    <div style="text-align:right;max-width:300px">
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">Мы работаем с лучшими производителями табака. У нас есть всё — от классики до эксклюзива.</p>
+    </div>
+  </div>
+
+  <div class="menu-grid">
+    <div class="menu-card reveal">
+      <span class="menu-icon">🌿</span>
+      <div class="menu-name">Классические миксы</div>
+      <p class="menu-desc">Проверенные временем сочетания, которые никогда не выходят из моды. Тёплые, обволакивающие, знакомые — как старый добрый друг.</p>
+      <span class="menu-tag">Always in</span>
+    </div>
+    <div class="menu-card reveal" style="transition-delay:.1s">
+      <span class="menu-icon">🔥</span>
+      <div class="menu-name">Darkside</div>
+      <p class="menu-desc">Премиальный табак с тёмной стороной характера. Густой дым, глубокий аромат и насыщенный вкус — для тех, кто знает толк.</p>
+      <span class="menu-tag">Premium</span>
+    </div>
+    <div class="menu-card reveal" style="transition-delay:.2s">
+      <span class="menu-icon">🌸</span>
+      <div class="menu-name">Цветочные & фруктовые</div>
+      <p class="menu-desc">Лёгкость летнего вечера в каждой затяжке. Свежие ягоды, тропические фрукты, нежные цветочные ноты.</p>
+      <span class="menu-tag">Fresh</span>
+    </div>
+    <div class="menu-card reveal" style="transition-delay:.1s">
+      <span class="menu-icon">❄️</span>
+      <div class="menu-name">Айс & ментол</div>
+      <p class="menu-desc">Ледяная свежесть, которая освежает и бодрит. Идеально для жарких вечеров — чистота в каждом облаке дыма.</p>
+      <span class="menu-tag">Ice cold</span>
+    </div>
+    <div class="menu-card reveal" style="transition-delay:.2s">
+      <span class="menu-icon">✨</span>
+      <div class="menu-name">Авторские миксы Scala</div>
+      <p class="menu-desc">Уникальные рецепты, созданные нашими мастерами эксклюзивно для Scala. Вкусы, которых вы не найдёте больше нигде в городе.</p>
+      <span class="menu-tag">Exclusive</span>
+    </div>
+    <div class="menu-card reveal" style="transition-delay:.3s">
+      <span class="menu-icon">👑</span>
+      <div class="menu-name">VIP-подача</div>
+      <p class="menu-desc">Особый формат для особых гостей. Индивидуальный подход, персональный мастер и атмосфера, созданная специально для вас.</p>
+      <span class="menu-tag">VIP only</span>
+    </div>
+  </div>
+
+  <div class="price-note reveal">
+    <p>💫 <strong>Цены на кальяны уточняйте у нас в заведении или по телефону.</strong><br>
+    Мы уверены — когда вы увидите качество, цена вас приятно удивит. Приходите и убедитесь сами.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BOOKING -->
+<section class="booking" id="booking">
+  <div class="booking-info reveal">
+    <div class="s-label">Бронирование</div>
+    <h2 class="s-title">Забронируйте<br>свой <em>стол</em></h2>
+    <p>Зарезервируйте место заранее и мы подготовим всё для вашего идеального вечера. Ваш личный мастер, лучший столик и атмосфера, которую вы заслуживаете.</p>
+
+    <a href="tel:+998982762223" class="contact-row">
+      <div class="c-icon">📞</div>
+      <div>
+        <div class="c-lbl">Телефон</div>
+        <div class="c-val">+998 98-276-22-23</div>
+      </div>
+    </a>
+    <a href="https://www.instagram.com/scala.loungebar/" target="_blank" class="contact-row">
+      <div class="c-icon">📷</div>
+      <div>
+        <div class="c-lbl">Instagram</div>
+        <div class="c-val">@scala.loungebar</div>
+      </div>
+    </a>
+    <div class="contact-row">
+      <div class="c-icon">📍</div>
+      <div>
+        <div class="c-lbl">Адрес</div>
+        <div class="c-val">Фергана, Узбекистан</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal" style="transition-delay:.18s">
+    <div class="booking-form-wrap">
+      <div class="form-title">Оставить заявку</div>
+      <div class="form-sub">Заполните форму — мы свяжемся с вами для подтверждения</div>
+
+      <div class="f-row">
+        <div class="f-group">
+          <label>Ваше имя</label>
+          <input type="text" id="b-name" placeholder="Алишер">
+        </div>
+        <div class="f-group">
+          <label>Номер телефона</label>
+          <input type="tel" id="b-phone" placeholder="+998...">
+        </div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <label>Дата</label>
+          <input type="date" id="b-date">
+        </div>
+        <div class="f-group">
+          <label>Время</label>
+          <input type="time" id="b-time" value="19:00">
+        </div>
+      </div>
+      <div class="f-group">
+        <label>Количество гостей</label>
+        <select id="b-guests">
+          <option>1 человек</option>
+          <option>2 человека</option>
+          <option selected>3–4 человека</option>
+          <option>5–6 человек</option>
+          <option>7–10 человек</option>
+          <option>Большая компания (10+)</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <label>Что хотите покурить / пожелания</label>
+        <textarea id="b-wish" placeholder="Например: Хотим Darkside, нас будет 4 человека, хотим чай и тихий столик..."></textarea>
+      </div>
+      <button class="btn-book" onclick="sendBooking()">✦ Отправить заявку</button>
+      <div id="b-ok" class="form-success">✓ Заявка отправлена! Мы скоро свяжемся с вами.</div>
+      <div class="tg-note">
+        📲 Заявка отправится в <strong>Telegram</strong> владельца заведения для подтверждения бронирования.
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MAP -->
+<section class="map-section" id="map">
+  <div class="map-header reveal">
+    <div class="s-label">Как добраться</div>
+    <h2 class="s-title">Найдите нас<br>в <em>Фергане</em></h2>
+  </div>
+  <div class="map-wrap reveal">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3040.5!2d71.7836669!3d40.3765868!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38bb8500513ddb03%3A0xb046e8c04e540c41!2sScala%20lounge%26bar!5e0!3m2!1sru!2suz!4v1"
+      allowfullscreen loading="lazy">
+    </iframe>
+    <div class="map-overlay">
+      <strong>Scala Lounge & Bar</strong>
+      <p>Фергана, Узбекистан<br>Премиум кальянный лаундж</p>
+      <a href="https://maps.app.goo.gl/UrnR1ty4bZjCQ7GK7" target="_blank">
+        Открыть в картах →
+      </a>
+    </div>
+  </div>
+
+  <div class="how-to-get reveal">
+    <div class="how-card">
+      <div class="how-icon">🚗</div>
+      <div class="how-title">На автомобиле</div>
+      <p class="how-text">Удобная парковка рядом с заведением. Введите «Scala lounge bar Фергана» в навигатор — он приведёт точно к нам.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-icon">🚕</div>
+      <div class="how-title">На такси</div>
+      <p class="how-text">Скажите водителю «Scala Lounge Bar» — нас знают все таксисты Ферганы. Или поделитесь геолокацией из Google Maps.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-icon">🚶</div>
+      <div class="how-title">Пешком</div>
+      <p class="how-text">Мы в центре города. Откройте Google Maps, найдите «Scala lounge bar Фергана» и следуйте маршруту — всё просто!</p>
+    </div>
+  </div>
+</section>
+
+<!-- INSTAGRAM -->
+<section class="insta reveal">
+  <div class="s-label" style="justify-content:center;margin-bottom:24px">Следите за нами</div>
+  <a href="https://www.instagram.com/scala.loungebar/" target="_blank" class="insta-link">
+    📷 @scala.loungebar
+  </a>
+  <p class="insta-sub">Свежие фото, анонсы событий и жизнь Scala каждый день</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo">
+    Scala
+    <span>Lounge & Bar · Fergana</span>
+  </div>
+  <div class="f-copy">
+    © 2026 Scala Lounge & Bar<br>
+    <span style="font-size:10px">Первый премиум кальянный лаундж Ферганы</span>
+  </div>
+  <div class="f-social">
+    <a href="https://www.instagram.com/scala.loungebar/" target="_blank" class="f-soc">📷</a>
+    <a href="tel:+998982762223" class="f-soc">📞</a>
+  </div>
+</footer>
+
+<!-- FLOAT -->
+<div class="float-call">
+  <a href="https://www.instagram.com/scala.loungebar/" target="_blank" class="fc-btn" style="background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);color:#fff;font-size:16px;">📷</a>
+  <a href="tel:+998982762223" class="fc-btn fc-tel">📞</a>
+</div>
+
+<script>
+/* ══ SMOKE ANIMATION ══ */
+const C = document.getElementById('smokeCanvas');
+const ctx = C.getContext('2d');
+let W, H, particles = [];
+
+function resize(){ W = C.width = innerWidth; H = C.height = innerHeight; }
+resize(); window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = W * (.3 + Math.random() * .4);
+    this.y = H + 20;
+    this.vx = (Math.random() - .5) * .6;
+    this.vy = -(Math.random() * 1.2 + 0.4);
+    this.size = Math.random() * 60 + 20;
+    this.alpha = Math.random() * .18 + .04;
+    this.life = 0;
+    this.maxLife = Math.random() * 220 + 120;
+    this.hue = Math.random() * 30 + 20;
+  }
+  update() {
+    this.life++;
+    this.x += this.vx + Math.sin(this.life * .03) * .4;
+    this.y += this.vy;
+    this.vx *= .999;
+    this.size += .18;
+    const prog = this.life / this.maxLife;
+    this.alpha = prog < .3 ? prog / .3 * .15 : (1 - prog) * .15;
+    if (this.life >= this.maxLife) this.reset();
+  }
+  draw() {
+    const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+    g.addColorStop(0, `hsla(${this.hue},20%,80%,${this.alpha})`);
+    g.addColorStop(1, `hsla(${this.hue},10%,60%,0)`);
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+}
+
+for(let i=0;i<55;i++){
+  const p=new Particle();
+  p.life = Math.random()*p.maxLife;
+  particles.push(p);
+}
+
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{p.update();p.draw();});
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ══ NAV SCROLL ══ */
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('solid', scrollY > 60);
+});
+
+/* ══ REVEAL ══ */
+const ro = new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on');});
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* ══ BOOKING FORM → TELEGRAM ══ */
+// ИНСТРУКЦИЯ: замените TELEGRAM_USERNAME на ваш логин Telegram
+// Чтобы заявки приходили на Telegram, создайте бот через @BotFather
+// и замените ссылку ниже на: https://t.me/ВАШ_ЛОГИН?text=...
+function sendBooking(){
+  const name = document.getElementById('b-name').value || '—';
+  const phone = document.getElementById('b-phone').value || '—';
+  const date = document.getElementById('b-date').value || '—';
+  const time = document.getElementById('b-time').value || '—';
+  const guests = document.getElementById('b-guests').value;
+  const wish = document.getElementById('b-wish').value || '—';
+
+  const msg = `🔥 SCALA LOUNGE — Новая бронь!\n\n👤 Имя: ${name}\n📞 Телефон: ${phone}\n📅 Дата: ${date}\n🕐 Время: ${time}\n👥 Гостей: ${guests}\n💬 Пожелания: ${wish}`;
+
+  // ЗАМЕНИТЕ kilmanjar000 на ваш Telegram username
+  const tgLink = `https://t.me/kilmanjar000?text=${encodeURIComponent(msg)}`;
+  window.open(tgLink, '_blank');
+  document.getElementById('b-ok').style.display = 'block';
+}
+</script>
+</body>
+</html>
